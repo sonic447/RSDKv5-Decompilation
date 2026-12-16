@@ -37,15 +37,24 @@ jobs:
         with:
           repository: "RSDKModding/RSDKv5-GameAPI"
           path: "RSDKv5-GameAPI"
+      - name: Checkout libogg
+        uses: actions/checkout@v4
+        with:
+          repository: "xiph/ogg"
+          ref: "v1.3.5"
+          path: "temp_ogg"
+      - name: Checkout libtheora
+        uses: actions/checkout@v4
+        with:
+          repository: "xiph/theora"
+          ref: "v1.1.1"
+          path: "temp_theora"
       - name: Setup RSDKv5 dependencies
-        working-directory: ./dependencies/android
         run: |
-          curl -L -O https://xiph.org
-          curl -L -O https://xiph.org
-          unzip \*.zip
-          rm *.zip
-          rsync -ar libogg-*/* libogg
-          mv libtheora-* libtheora
+          rsync -ar temp_ogg/* dependencies/android/libogg/
+          rm -rf dependencies/android/libtheora
+          mv temp_theora dependencies/android/libtheora
+          rm -rf temp_ogg
       - name: Setup RSDKv5 & mods symlinks
         run: |
           rm Game
@@ -90,4 +99,3 @@ jobs:
         with:
           name: v5-android
           path: artifacts
-
