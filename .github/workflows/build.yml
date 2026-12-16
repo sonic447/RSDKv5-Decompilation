@@ -14,15 +14,6 @@ on:
     branches:
       - master
 
-env:
-  GENERAL_FLAGS: "-DRETRO_DISABLE_PLUS=ON -DCMAKE_BUILD_TYPE=Release"
-  V5_FLAGS: "-DRETRO_REVISION=2"
-  V5U_FLAGS: "-DRETRO_REVISION=3"
-  GENERAL_WIN_FLAGS: "-DCMAKE_TOOLCHAIN_FILE=C:/vcpkg/scripts/buildsystems/vcpkg.cmake"
-  WIN32_FLAGS: "-DVCPKG_TARGET_TRIPLET=x86-windows-static -A Win32"
-  WIN64_FLAGS: "-DVCPKG_TARGET_TRIPLET=x64-windows-static"
-  GENERAL_LINUX_FLAGS: ""
-
 jobs:
   v5-android:
     runs-on: ubuntu-latest
@@ -99,3 +90,4 @@ jobs:
         with:
           name: v5-android
           path: artifacts
+
