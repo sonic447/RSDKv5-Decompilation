@@ -40,11 +40,26 @@ jobs:
       - name: Setup RSDKv5 dependencies
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force -Path "dependencies/all/libogg" | Out-Null
-          Copy-Item -Path "temp_ogg\*" -Destination "dependencies\all\libogg\" -Recurse -Force
-          Remove-Item -Path "dependencies\all\libtheora" -Recurse -Force -ErrorAction SilentlyContinue
-          Move-Item -Path "temp_theora" -Destination "dependencies\all\libtheora" -Force
+          New-Item -ItemType Directory -Force -Path "dependencies\windows\libogg" | Out-Null
+          Copy-Item -Path "temp_ogg\*" -Destination "dependencies\windows\libogg\" -Recurse -Force
+          Remove-Item -Path "dependencies\windows\libtheora" -Recurse -Force -ErrorAction SilentlyContinue
+          Move-Item -Path "temp_theora" -Destination "dependencies\windows\libtheora" -Force
           Remove-Item -Path "temp_ogg" -Recurse -Force
+
+          # สร้างไฟล์ config_types.h สำหรับ Windows (ป้องกัน Error หาไฟล์ไม่เจอตอนคอมไพล์)
+          $configTypes = @"
+          #ifndef __CONFIG_TYPES_H__
+          #define __CONFIG_TYPES_H__
+          #include <stdint.h>
+          typedef int16_t ogg_int16_t;
+          typedef uint16_t ogg_uint16_t;
+          typedef int32_t ogg_int32_t;
+          typedef uint32_t ogg_uint32_t;
+          typedef int64_t ogg_int64_t;
+          typedef uint64_t ogg_uint64_t;
+          #endif
+          "@
+          Set-Content -Path "dependencies\windows\libogg\include\ogg\config_types.h" -Value $configTypes
 
       - name: Configure CMake (Enable DLC)
         run: cmake -B build -A x64 -DRETRO_DISABLE_PLUS=OFF -DRSDK_AUTOBUILD=OFF
@@ -149,3 +164,4 @@ jobs:
         with:
           name: v5-android
           path: artifacts
+          
