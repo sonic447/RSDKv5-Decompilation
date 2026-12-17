@@ -23,6 +23,29 @@ jobs:
         with:
           submodules: recursive
 
+      - name: Checkout libogg
+        uses: actions/checkout@v4
+        with:
+          repository: "xiph/ogg"
+          ref: "v1.3.5"
+          path: "temp_ogg"
+
+      - name: Checkout libtheora
+        uses: actions/checkout@v4
+        with:
+          repository: "xiph/theora"
+          ref: "v1.1.1"
+          path: "temp_theora"
+
+      - name: Setup RSDKv5 dependencies
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "dependencies/all/libogg" | Out-Null
+          Copy-Item -Path "temp_ogg\*" -Destination "dependencies\all\libogg\" -Recurse -Force
+          Remove-Item -Path "dependencies\all\libtheora" -Recurse -Force -ErrorAction SilentlyContinue
+          Move-Item -Path "temp_theora" -Destination "dependencies\all\libtheora" -Force
+          Remove-Item -Path "temp_ogg" -Recurse -Force
+
       - name: Configure CMake (Enable DLC)
         run: cmake -B build -A x64 -DRETRO_DISABLE_PLUS=OFF -DRSDK_AUTOBUILD=OFF
 
@@ -30,10 +53,11 @@ jobs:
         run: cmake --build build --config Release
 
       - name: Prepare Artifacts
+        shell: pwsh
         run: |
-          mkdir artifacts
-          copy build\Release\*.exe artifacts\
-          copy build\Release\*.dll artifacts\
+          New-Item -ItemType Directory -Force -Path "artifacts" | Out-Null
+          Copy-Item -Path "build\Release\*.exe" -Destination "artifacts\" -Force -ErrorAction SilentlyContinue
+          Copy-Item -Path "build\Release\*.dll" -Destination "artifacts\" -Force -ErrorAction SilentlyContinue
 
       - name: Upload artifact Windows x64
         uses: actions/upload-artifact@v4
