@@ -78,7 +78,12 @@ endif()
 set_target_properties(RetroEngine PROPERTIES OUTPUT_NAME ${RETRO_OUTPUT_NAME})
 
 if(COMPILE_OGG)
-    set(OGG_DIR dependencies/${DEP_PATH}/libogg)
+    if(DEFINED DEP_PATH)
+        set(OGG_DIR dependencies/${DEP_PATH}/libogg)
+    else()
+        set(OGG_DIR dependencies/windows/libogg)
+    endif()
+
     add_library(
         libogg
         STATIC
@@ -94,7 +99,11 @@ if(COMPILE_OGG)
 endif()
 
 if(COMPILE_THEORA)
-    set(THEORA_DIR dependencies/android/libtheora)
+    if(DEFINED DEP_PATH)
+        set(THEORA_DIR dependencies/${DEP_PATH}/libtheora)
+    else()
+        set(THEORA_DIR dependencies/windows/libtheora)
+    endif()
 
     add_library(libtheora STATIC
         ${THEORA_DIR}/lib/analyze.c
